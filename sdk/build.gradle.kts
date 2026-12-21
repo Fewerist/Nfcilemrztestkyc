@@ -40,7 +40,7 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
     // Çipteki yüz fotoğrafı çoğunlukla JPEG2000'dir
-    implementation("com.gemalto.jp2:jp2-android:1.0.3")
+    implementation("dev.keiji.jp2:jp2-android:1.0.5")
 }
 
 afterEvaluate {
