@@ -40,14 +40,6 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Diagnose scuba API (temporary)
-        if: always()
-        run: |
-          J=$(find /home/runner/.gradle -name 'scuba-smartcards-0.1.2.jar' | head -1)
-          for c in CardService WrappingCardService CommandAPDU ResponseAPDU CardServiceException APDUListener; do
-            echo "===== $c"; javap -p -cp "$J" net.sf.scuba.smartcards.$c || true
-          done
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

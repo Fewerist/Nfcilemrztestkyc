@@ -3,7 +3,6 @@ package tr.kimlik.app;
 import android.nfc.tech.IsoDep;
 
 import net.sf.scuba.smartcards.CardService;
-import net.sf.scuba.smartcards.IsoDepCardService;
 
 import org.jmrtd.BACKey;
 import org.jmrtd.PassportService;
