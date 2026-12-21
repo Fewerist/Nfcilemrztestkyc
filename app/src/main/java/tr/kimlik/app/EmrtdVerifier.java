@@ -74,6 +74,10 @@ public final class EmrtdVerifier {
 
         MrzData mrz;
         try {
+            if (mrzLines == null || mrzLines.length < 3 || mrzLines[0] == null || mrzLines[1] == null || mrzLines[2] == null) {
+                report.steps.add(Step.fail("Kamera MRZ geçerliliği", "MRZ verisi alınamadı, taramayı tekrarlayın"));
+                return report;
+            }
             mrz = MrzParser.parse(mrzLines[0], mrzLines[1], mrzLines[2]);
         } catch (MrzParser.ParseException e) {
             report.steps.add(Step.fail("Kamera MRZ geçerliliği", e.getMessage()));
@@ -129,10 +133,11 @@ public final class EmrtdVerifier {
                 report.steps.add(Step.skip("Active Authentication (DG15)", "Çip AA desteklemiyor"));
             }
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // Error türleri (ör. NoClassDefFoundError, UnsatisfiedLinkError) da yakalanır; uygulama çökmez
             report.steps.add(Step.fail("NFC okuma", e.getClass().getSimpleName() + ": " + e.getMessage()));
         } finally {
-            try { if (ps != null) ps.close(); } catch (Exception ignored) { }
+            try { if (ps != null) ps.close(); } catch (Throwable ignored) { }
         }
         return report;
     }
