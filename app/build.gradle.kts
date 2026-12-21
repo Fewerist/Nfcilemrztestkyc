@@ -41,7 +41,6 @@ dependencies {
 
     // ICAO 9303 eMRTD (BAC/PACE, Passive/Active/Chip Authentication)
     implementation("org.jmrtd:jmrtd:0.7.36")
-    implementation("net.sf.scuba:scuba-smartcards:0.0.23")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
 }
