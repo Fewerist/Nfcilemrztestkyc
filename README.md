@@ -55,13 +55,11 @@ Beklenen: `Sonuç: 21 geçti, 0 başarısız`
 
 **Test edilmeyenler:** NFC okuma ve kamera OCR'ı. Bunlar gerçek telefon ve gerçek TC kimlik kartı gerektirir.
 
+## APK indirme
+
+Hazır APK: [en son sürüm](https://github.com/Fewerist/Nfcilemrztestkyc/releases/latest). Yeni sürümler `build-apk` dalına yapılan her push ile yayımlanır.
+
 ## APK üretme
-
-### GitHub üzerinden (bilgisayara kurulum gerekmez)
-
-Her `main` güncellemesinde **Actions > APK derle** çalışır. Biten çalışmanın altındaki **kimlik-nfc-debug-apk** dosyasını indirip zip'ten `app-debug.apk` dosyasını telefona kurun (GitHub hesabıyla giriş gerekir).
-
-### Bilgisayarda
 
 Gereksinimler: Android Studio (Koala veya üstü), JDK 17, Android SDK 34.
 
@@ -76,7 +74,7 @@ Yayın için `app/build.gradle.kts` içindeki `signingConfig`'i kendi keystore'u
 
 ### Bağımlılık sürümleri
 
-`app/build.gradle.kts` içindeki sürümler (CameraX 1.3.4, ML Kit 16.0.1, JMRTD 0.7.36, scuba 0.0.23, BouncyCastle 1.78.1, appcompat 1.7.0) ilk derlemede Maven Central / Google Maven üzerinden doğrulanmalıdır. Uyumsuzluk olursa en güncel kararlı sürümlere çekin.
+`app/build.gradle.kts` içindeki sürümler (CameraX 1.3.4, ML Kit 16.0.1, JMRTD 0.7.36, scuba-smartcards 0.1.2, BouncyCastle 1.78.1, appcompat 1.7.0) ilk derlemede Maven Central / Google Maven üzerinden doğrulanmalıdır. Uyumsuzluk olursa en güncel kararlı sürümlere çekin.
 
 ## Bilinen sınırlamalar ve gerekli girdiler
 

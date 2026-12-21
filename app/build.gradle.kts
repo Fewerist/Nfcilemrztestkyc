@@ -2,6 +2,12 @@ plugins {
     id("com.android.application")
 }
 
+// Kotlin stdlib-jdk7/jdk8 artık kotlin-stdlib içinde; çakışmayı önlemek için dışarıda bırakılır.
+configurations.all {
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+}
+
 android {
     namespace = "tr.kimlik.app"
     compileSdk = 34
@@ -25,6 +31,19 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    packaging {
+        resources {
+            // BouncyCastle multi-release jar'ları aynı manifest'i iki kez içeriyor
+            excludes += setOf(
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+                "META-INF/DEPENDENCIES",
+                "META-INF/INDEX.LIST",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*"
+            )
+        }
+    }
 }
 
 dependencies {
@@ -41,7 +60,7 @@ dependencies {
 
     // ICAO 9303 eMRTD (BAC/PACE, Passive/Active/Chip Authentication)
     implementation("org.jmrtd:jmrtd:0.7.36")
-    implementation("net.sf.scuba:scuba-sc-android:0.0.23")
+    implementation("net.sf.scuba:scuba-smartcards:0.1.2") // IsoDepCardService için
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
 }

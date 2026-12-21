@@ -95,9 +95,22 @@ public class NfcReadActivity extends AppCompatActivity implements NfcAdapter.Rea
             stepsContainer.removeAllViews();
         });
         executor.execute(() -> {
-            EmrtdVerifier.Report report = EmrtdVerifier.run(isoDep, mrzLines);
-            runOnUiThread(() -> show(report));
-            busy.set(false);
+            try {
+                EmrtdVerifier.Report report = EmrtdVerifier.run(isoDep, mrzLines);
+                runOnUiThread(() -> show(report));
+            } catch (Throwable t) {
+                // Arka plan thread'inde yakalanmayan hata uygulamayı düşürmesin; ekranda göster
+                runOnUiThread(() -> {
+                    stepsContainer.removeAllViews();
+                    header.setText("Okuma sırasında beklenmeyen hata oluştu");
+                    TextView tv = new TextView(this);
+                    tv.setTextSize(14);
+                    tv.setText(t.getClass().getSimpleName() + ": " + t.getMessage());
+                    stepsContainer.addView(tv);
+                });
+            } finally {
+                busy.set(false);
+            }
         });
     }
 

@@ -1,10 +1,9 @@
-.gradle/
 build/
-*.iml
+.gradle/
 .idea/
+*.iml
 local.properties
-*.apk
-*.aab
+.DS_Store
 *.jks
 *.keystore
 app/src/main/assets/csca/
