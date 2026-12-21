@@ -40,12 +40,12 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Diagnose scuba/jmrtd jars (temporary)
+      - name: Diagnose scuba API (temporary)
         if: always()
         run: |
-          find / -name 'scuba*.jar' -not -path '*/proc/*' 2>/dev/null | head -5
-          for j in $(find / -name 'scuba*.jar' -not -path '*/proc/*' 2>/dev/null | sort -u); do
-            echo "== $j"; unzip -l "$j" | awk '{print $4}' | grep -iE "CardService|IsoDep|APDU" | head -40 || true
+          J=$(find /home/runner/.gradle -name 'scuba-smartcards-0.1.2.jar' | head -1)
+          for c in CardService WrappingCardService CommandAPDU ResponseAPDU CardServiceException APDUListener; do
+            echo "===== $c"; javap -p -cp "$J" net.sf.scuba.smartcards.$c || true
           done
 
       - name: Upload APK
