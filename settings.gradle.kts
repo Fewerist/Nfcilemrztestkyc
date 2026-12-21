@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "KimlikNfcDogrula"
-include(":core", ":app")
+include(":sdk", ":app")

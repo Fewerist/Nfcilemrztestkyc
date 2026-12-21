@@ -1,4 +1,4 @@
-package tr.kimlik.app;
+package tr.kimlik.sdk.nfc;
 
 import android.nfc.TagLostException;
 import android.nfc.tech.IsoDep;
@@ -14,7 +14,7 @@ import java.io.IOException;
  * Android NFC IsoDep üzerinden çalışan SCUBA CardService uygulaması.
  * scuba-smartcards sürümlerinde hazır bir IsoDepCardService bulunmadığı için burada yazılmıştır.
  */
-public class IsoDepCardService extends CardService {
+class IsoDepCardService extends CardService {
 
     private final IsoDep isoDep;
 

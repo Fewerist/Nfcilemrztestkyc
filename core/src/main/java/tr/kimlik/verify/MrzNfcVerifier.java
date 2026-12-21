@@ -26,7 +26,7 @@ public final class MrzNfcVerifier {
     private MrzNfcVerifier() {}
 
     /**
-     * @param scannedLines kameradan okunan 3 MRZ satırı
+     * @param scannedLines kameradan okunan 3 (TD1) veya 2 (TD3) MRZ satırı
      * @param dg1         NFC'den okunan DG1 dosyasının ham baytları
      * @param tcknFromCard isteğe bağlı: çipte bulunan TCKN (yoksa null)
      */
@@ -35,7 +35,7 @@ public final class MrzNfcVerifier {
 
         MrzData scanned;
         try {
-            scanned = MrzParser.parse(scannedLines[0], scannedLines[1], scannedLines[2]);
+            scanned = MrzParser.parseLines(scannedLines);
         } catch (MrzParser.ParseException | RuntimeException e) {
             errors.add("Kameradan okunan MRZ geçersiz: " + e.getMessage());
             return new Result(false, errors);
@@ -48,15 +48,9 @@ public final class MrzNfcVerifier {
             errors.add("DG1 okunamadı: " + e.getMessage());
             return new Result(false, errors);
         }
-        if (chipMrz.length() != 90) {
-            errors.add("DG1 MRZ uzunluğu 90 olmalı, bulunan: " + chipMrz.length());
-            return new Result(false, errors);
-        }
-
         MrzData chip;
         try {
-            chip = MrzParser.parse(
-                    chipMrz.substring(0, 30), chipMrz.substring(30, 60), chipMrz.substring(60, 90));
+            chip = MrzParser.parseLines(MrzParser.split(chipMrz));
         } catch (MrzParser.ParseException e) {
             errors.add("Çip DG1 MRZ'si geçersiz: " + e.getMessage());
             return new Result(false, errors);

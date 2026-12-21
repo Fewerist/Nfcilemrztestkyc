@@ -43,6 +43,18 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Build SDK package
+        run: |
+          gradle :sdk:publishReleasePublicationToMavenRepository --no-daemon --stacktrace
+          cd sdk/build/repo && zip -qr "$GITHUB_WORKSPACE/kimlik-sdk-maven.zip" .
+
+      - name: Upload SDK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kimlik-sdk
+          path: kimlik-sdk-maven.zip
+          if-no-files-found: error
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -50,11 +62,13 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Publish APK to GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/build-apk'
+      - name: Publish APK and SDK to GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Kimlik NFC debug APK (run ${{ github.run_number }})
-          files: app/build/outputs/apk/debug/app-debug.apk
+          name: Kimlik NFC APK ve SDK (run ${{ github.run_number }})
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            kimlik-sdk-maven.zip
           make_latest: true

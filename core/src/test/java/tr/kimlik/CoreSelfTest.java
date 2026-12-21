@@ -3,6 +3,7 @@ package tr.kimlik;
 import tr.kimlik.mrz.BacKeys;
 import tr.kimlik.mrz.CheckDigit;
 import tr.kimlik.mrz.MrzData;
+import tr.kimlik.mrz.MrzFinder;
 import tr.kimlik.mrz.MrzParser;
 import tr.kimlik.verify.MrzNfcVerifier;
 import tr.kimlik.verify.TcKimlikNo;
@@ -72,12 +73,32 @@ public final class CoreSelfTest {
         MrzNfcVerifier.Result garbage = MrzNfcVerifier.verify(new String[]{L1, L2, L3}, new byte[]{1, 2, 3}, null);
         check("bozuk DG1 -> reddedilir", !garbage.ok);
 
+        System.out.println("Pasaport (TD3 specimen)");
+        String p1 = "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<";
+        String p2 = "L898902C36UTO7408122F1204159ZE184226B<<<<<10";
+        MrzData p = MrzParser.parseTd3(p1, p2);
+        check("TD3 belge no", p.documentNumber.equals("L898902C3"));
+        check("TD3 doğum/geçerlilik", p.birthDate.equals("740812") && p.expiryDate.equals("120415"));
+        check("TD3 ad soyad", p.primaryName.equals("ERIKSSON") && p.secondaryName.equals("ANNA MARIA"));
+        boolean td3Rejected = false;
+        try { MrzParser.parseTd3(p1, p2.replace("7408122", "7408123")); } catch (MrzParser.ParseException e) { td3Rejected = true; }
+        check("TD3 bozuk check digit reddedilir", td3Rejected);
+        check("TD3 kamera <-> DG1", MrzNfcVerifier.verify(new String[]{p1, p2}, buildDg1(p1 + p2), null).ok);
+
+        System.out.println("OCR satırlarından MRZ bulma");
+        java.util.List<String> ocr = java.util.Arrays.asList("TÜRKİYE", L1, L2, "ERIKSSON<<ANNA<MARIA<<<<<<");
+        String[] found = MrzFinder.find(ocr, false);
+        check("kimlik: kısa gelen ad satırı tamamlanır", found != null && found.length == 3 && found[2].equals(L3));
+        String[] foundP = MrzFinder.find(java.util.Arrays.asList(p1, p2.substring(0, 20) + " " + p2.substring(20)), true);
+        check("pasaport: araya giren boşluk temizlenir", foundP != null && foundP[1].equals(p2));
+        check("MRZ yoksa null", MrzFinder.find(java.util.Arrays.asList("MERHABA"), false) == null);
+
         System.out.println();
         System.out.println("Sonuç: " + passed + " geçti, " + failed + " başarısız");
         if (failed > 0) System.exit(1);
     }
 
-    /** DG1 = 61 5D 5F1F 5A <90 bayt MRZ> */
+    /** DG1 = 61 LL 5F1F LL <MRZ> */
     static byte[] buildDg1(String mrz90) {
         byte[] mrz = mrz90.getBytes(StandardCharsets.US_ASCII);
         int inner = 3 + mrz.length;               // 5F 1F LL + MRZ
