@@ -70,7 +70,7 @@ Yayın için `app/build.gradle.kts` içindeki `signingConfig`'i kendi keystore'u
 
 ### Bağımlılık sürümleri
 
-`app/build.gradle.kts` içindeki sürümler (CameraX 1.3.4, ML Kit 16.0.1, JMRTD 0.7.36 (scuba JMRTD ile gelir), BouncyCastle 1.78.1, appcompat 1.7.0) ilk derlemede Maven Central / Google Maven üzerinden doğrulanmalıdır. Uyumsuzluk olursa en güncel kararlı sürümlere çekin.
+`app/build.gradle.kts` içindeki sürümler (CameraX 1.3.4, ML Kit 16.0.1, JMRTD 0.7.36, scuba-smartcards 0.1.2, BouncyCastle 1.78.1, appcompat 1.7.0) ilk derlemede Maven Central / Google Maven üzerinden doğrulanmalıdır. Uyumsuzluk olursa en güncel kararlı sürümlere çekin.
 
 ## Bilinen sınırlamalar ve gerekli girdiler
 
