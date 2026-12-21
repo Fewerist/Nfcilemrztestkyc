@@ -6,7 +6,6 @@ import android.nfc.tech.IsoDep;
 import net.sf.scuba.smartcards.CardService;
 import net.sf.scuba.smartcards.CardServiceException;
 import net.sf.scuba.smartcards.CommandAPDU;
-import net.sf.scuba.smartcards.ISO14443Type;
 import net.sf.scuba.smartcards.ResponseAPDU;
 
 import java.io.IOException;
@@ -54,11 +53,6 @@ public class IsoDepCardService extends CardService {
     public byte[] getATR() throws CardServiceException {
         byte[] hist = isoDep.getHistoricalBytes();
         return hist != null ? hist : new byte[0];
-    }
-
-    @Override
-    public ISO14443Type getISO14443Type() throws CardServiceException {
-        return ISO14443Type.TYPE_A;
     }
 
     @Override
