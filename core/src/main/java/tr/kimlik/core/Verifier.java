@@ -28,6 +28,7 @@ public final class Verifier {
         public Verdict verdict;
         public Mrz mrz; // yalnızca imza ve bütünlük doğrulandıysa dolu
         public boolean photoTrusted;
+        public String signerDetails; // imzacı sertifikası dökümü (kişisel veri içermez)
     }
 
     public static Result verify(Evidence ev, TrustStore store, Date now) {
@@ -64,6 +65,7 @@ public final class Verifier {
             return;
         }
         Mrz mrz = Mrz.fromDg1(dg1);
+        r.signerDetails = PassiveAuth.describeSigner(sod, store);
         r.checks.addAll(PassiveAuth.checkTrust(sod, store, mrz.issuingState, now));
 
         byte[] dg14 = ev.dataGroups.get(14), dg15 = ev.dataGroups.get(15);

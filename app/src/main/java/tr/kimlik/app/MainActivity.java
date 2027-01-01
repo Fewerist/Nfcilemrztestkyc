@@ -273,6 +273,19 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
             add(mark + " " + c.title, 16, cc, true);
             add(c.message, 14, GREY, false);
         }
+        if (r.signerDetails != null) {
+            StringBuilder report = new StringBuilder(r.signerDetails);
+            for (Check c : r.checks) report.append('\n').append(c.id).append(' ').append(c.status);
+            Button copy = new Button(this);
+            copy.setText("Teknik ayrıntıyı kopyala");
+            copy.setOnClickListener(v -> {
+                ((android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE))
+                        .setPrimaryClip(android.content.ClipData.newPlainText("sertifika", report));
+                copy.setText("Kopyalandı");
+            });
+            log.addView(copy);
+            add(r.signerDetails, 12, GREY, false);
+        }
         if (r.mrz == null) return;
         if (r.verdict == Verdict.DOGRULANAMADI)
             add("Aşağıdaki bilgiler kanıtlanmamıştır.", 15, RED, true);

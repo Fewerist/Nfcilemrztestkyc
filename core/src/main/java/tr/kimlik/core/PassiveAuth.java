@@ -87,6 +87,52 @@ public final class PassiveAuth {
         return sod;
     }
 
+    /** İmzacı sertifikasının teknik dökümü. Kart sahibine ait bilgi içermez. */
+    public static String describeSigner(Sod sod, TrustStore store) {
+        X509Certificate d = sod.dsc;
+        StringBuilder s = new StringBuilder();
+        s.append("DSC: ").append(d.getSubjectX500Principal().getName())
+                .append("\nVeren: ").append(d.getIssuerX500Principal().getName())
+                .append("\nGeçerlilik: ").append(day(d.getNotBefore())).append(" - ").append(day(d.getNotAfter()))
+                .append("\nİmza: ").append(d.getSigAlgName())
+                .append("\nVeren anahtar kimliği: ").append(keyId(d, "2.5.29.35"))
+                .append("\nYüklü kök sayısı: ").append(store.anchors.size());
+        int sameName = 0;
+        for (X509Certificate a : store.anchors) {
+            boolean name = a.getSubjectX500Principal().equals(d.getIssuerX500Principal());
+            String c = country(a), dc = country(d);
+            if (!name && (c == null || dc == null || !c.equalsIgnoreCase(dc))) continue;
+            if (name) sameName++;
+            boolean signs;
+            try {
+                d.verify(a.getPublicKey(), Crypto.PROVIDER);
+                signs = true;
+            } catch (Exception e) {
+                signs = false;
+            }
+            s.append("\n* ").append(a.getSubjectX500Principal().getName())
+                    .append(" | ").append(day(a.getNotBefore())).append(" - ").append(day(a.getNotAfter()))
+                    .append(" | anahtar ").append(keyId(a, "2.5.29.14"))
+                    .append(" | ad ").append(name ? "uyuyor" : "farklı")
+                    .append(" | imza ").append(signs ? "uyuyor" : "uymuyor")
+                    .append(" | CA ").append(a.getBasicConstraints() >= 0);
+        }
+        return s.append("\nAynı adlı kök: ").append(sameName).toString();
+    }
+
+    private static String day(Date d) {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(d);
+    }
+
+    /** Anahtar kimliği uzantısının ham değeri (son 20 bayta kadar). */
+    private static String keyId(X509Certificate c, String oid) {
+        byte[] v = c.getExtensionValue(oid);
+        if (v == null) return "yok";
+        StringBuilder s = new StringBuilder();
+        for (int i = Math.max(0, v.length - 20); i < v.length; i++) s.append(String.format("%02X", v[i] & 0xFF));
+        return s.toString();
+    }
+
     /** Zincir, ülke, iptal ve algoritma kontrolleri. */
     public static List<Check> checkTrust(Sod sod, TrustStore store, String mrzState, Date now) {
         List<Check> out = new ArrayList<>();

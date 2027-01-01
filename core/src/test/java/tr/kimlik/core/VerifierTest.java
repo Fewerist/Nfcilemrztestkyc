@@ -183,6 +183,12 @@ public class VerifierTest {
         expect(Verdict.SAHTE, "sod", e, store(null));
     }
 
+    @Test public void signerDetailsHaveNoPersonalData() throws Exception {
+        String d = Verifier.verify(genuine(aaRsa), store(null), NOW).signerDetails;
+        assertTrue(d, d.contains("Veren: CN=Test CSCA") && d.contains("imza uyuyor"));
+        assertFalse(d, d.contains("ORNEK") || d.contains("A00X00000") || d.contains("900101"));
+    }
+
     @Test public void emptyTrustStore() throws Exception {
         expect(Verdict.DOGRULANAMADI, "zincir", genuine(aaRsa), new TrustStore());
     }
