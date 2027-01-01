@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'tr.kimlik.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'tr.kimlik.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    packaging { resources { excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF'] } }
+}
+dependencies {
+    implementation project(':core')
+    implementation 'org.jmrtd:jmrtd:0.7.42'
+    implementation 'net.sf.scuba:scuba-sc-android:0.0.26'
+    implementation 'dev.keiji.jp2:jp2-android:1.0.5'
+}

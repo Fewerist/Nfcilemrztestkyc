@@ -1,0 +1,8 @@
+Bu klasöre resmi kaynaktan aldığınız dosyaları koyun, sonra uygulamayı yeniden derleyin:
+  *.cer / *.crt / *.der / *.pem : ülke imza kök sertifikaları (CSCA)
+  *.crl                         : aynı ülkenin güncel iptal listesi
+  *.ml                          : ICAO veya ulusal CSCA Master List
+  *.ldif                        : ICAO PKD 'DSC ve CRL' dosyası (yalnız iptal listeleri alınır)
+
+Buraya koyduğunuz her sertifikaya uygulama tamamen güvenir. Kaynağını bilmediğiniz
+dosya koymayın ve sertifika parmak izini (SHA-256) ikinci bir kaynaktan doğrulayın.

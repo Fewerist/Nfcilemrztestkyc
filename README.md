@@ -1,32 +1,56 @@
-# Kimlik NFC Doğrulama
+# Kimlik Doğrula (Android)
 
-Kimlik kartı ve pasaportun **MRZ**'si (kamera) ile **NFC çipindeki** veriyi karşılaştıran Android SDK'sı ve örnek uygulaması.
+Seri no, doğum tarihi ve son geçerlilik tarihi girilir; kimlik kartının veya pasaportun
+çipi NFC ile okunup ICAO 9303 kontrollerinden geçirilir.
 
-- SDK kullanımı: [docs/SDK.md](docs/SDK.md)
-- Hazır APK ve SDK paketi: [en son sürüm](https://github.com/Fewerist/Nfcilemrztestkyc/releases/latest) (`main` dalına her push'ta yayımlanır)
+## 1. Ülke sertifikaları (zorunlu)
+Depoda sertifika listesi YOKTUR (ICAO koşulları yeniden yayımlamayı kısıtlar). Uygulamada
+**Sertifika listesi yükle** düğmesiyle kendi indirdiğiniz dosyaları seçin:
 
-## Yapı
+1. https://www.icao.int/icao-pkd/icao-master-list : Master List (`.ml`). Yalnızca imzası uygulamaya
+   gömülü BM kök parmak izine bağlanan liste kabul edilir. Bu izler 22-12-2026 tarihli listeden
+   alınmıştır; ICAO'nun yayımladığıyla ayrıca karşılaştırın.
+2. https://download.pkd.icao.int/ : "CRL, DSC" (`.ldif`). Yalnızca iptal listeleri alınır.
 
-```
-core/   Android'den bağımsız Java (MRZ, check digit, DG1 karşılaştırma); SDK ile birlikte derlenir
-sdk/    Android kütüphanesi (tr.kimlik.sdk)
-app/    SDK'yı kullanan örnek uygulama
-```
+Zip inerse önce açın. İptal listesi olmadan sonuç en fazla KISMEN olur.
 
-## Test ve derleme
+## 2. Derleyin
+- Android Studio: klasörü açın, telefonu bağlayıp Run'a basın.
+- Veya projeyi bir GitHub deposuna yükleyin: Actions sekmesindeki "build" işi APK üretir.
 
-```bash
-cd core
-javac -encoding UTF-8 -d build/classes $(find src/main/java -name "*.java") src/test/java/tr/kimlik/CoreSelfTest.java
-java -cp build/classes tr.kimlik.CoreSelfTest
+## Yapılan kontroller
+| Kontrol | Yakaladığı sahtecilik |
+|---|---|
+| PACE (yoksa BAC) | Girilen bilgilerle açılmayan çip; PACE sunan çipte BAC'a düşülmez |
+| EF.CardAccess = DG14 | Bağlantı güvenliğini zayıflatma |
+| SOD imzası | Sahte veya bozulmuş imza |
+| CSCA zinciri (yalnız sizin eklediğiniz kökler) | Kendi sertifikasıyla imzalanmış sahte çip |
+| İmzalayan ülke = belgenin ülkesi | Başka ülkenin anahtarıyla üretilen belge |
+| CRL | İptal edilmiş imzacı |
+| DG özetleri | Değiştirilmiş bilgi veya fotoğraf |
+| Chip / Active Authentication | Kopyalanmış (klon) çip, gizlenen güvenlik anahtarı |
+| MRZ ve tarih | Karttaki baskıyla uyuşmayan çip, süresi dolmuş belge |
 
-cd .. && gradle :app:assembleDebug    # Gradle 8.9, JDK 17, Android SDK 34
-```
+## Sonuçlar
+- **DOĞRULANDI**: tüm kontroller geçti.
+- **KISMEN**: sahtelik bulgusu yok ama eksik var (CRL yok, klon koruması yok, zayıf algoritma).
+- **DOĞRULANAMADI**: kanıt eksik (örn. ülke sertifikası yok). Kabul etmeyin.
+- **REDDEDİLDİ**: bir kontrol başarısız.
 
-Kamera ve NFC okuma gerçek telefon ve belge gerektirir; otomatik testler bunları kapsamaz.
+## Sınırlar
+- Kartı getirenin kart sahibi olduğu otomatik denetlenmez; fotoğrafı siz karşılaştırın.
+- Kartın baskısındaki (optik) güvenlik öğeleri incelenmez.
+- Root'lu veya kötü amaçlı yazılımlı bir telefonda sonuç değiştirilebilir. Banka/KYC gibi
+  işlerde doğrulama (ve AA/CA sorusu) sunucuda yapılmalıdır.
+- Parmak izi (DG3) devlet yetkisi gerektirir, okunmaz.
+- Kayıt tutulmaz, internet izni yoktur, ekran görüntüsü engellenir.
 
-## Bilinen sınırlamalar
+## Test durumu
+- `core`: 19 test geçti (`gradle :core:test`), BouncyCastle 1.77 ile. Sahte kök, değiştirilmiş
+  veri/fotoğraf, klon, gizlenen anahtar, iptal, ülke uyuşmazlığı ve bozuk veri senaryoları var.
+  Chip Authentication protokolünün kendisi test edilmedi.
+- `app`: yalnızca taklit (stub) kütüphane arayüzlerine karşı tip denetiminden geçti.
+  Gerçek bağımlılıklarla derlenmedi, gerçek telefon ve kartla denenmedi.
 
-- CSCA sertifika zinciri doğrulanmıyor, Active / Chip Authentication yok. Sonuç en fazla `KISMİ` olur.
-- APK debug anahtarıyla imzalıdır; yayın için kendi keystore'unuzu tanımlayın.
-- Yüz fotoğrafı ve kimlik verisi kişisel veridir (KVKK); yalnızca sahibinin rızasıyla okuyun.
+## Kullanılan kütüphaneler
+JMRTD ve SCUBA (LGPL), Bouncy Castle, JP2ForAndroid.
