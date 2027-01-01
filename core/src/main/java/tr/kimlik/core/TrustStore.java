@@ -33,6 +33,52 @@ public final class TrustStore {
             "920693CD1283824FFDF48A3579FC35528122F3DE46BAB2ECDAEF402DB6D92E4E",
             "3F94AFE11C3BBC95F73BBDB6B500F6624DD1B569007CF4F7841DC63FACC75BFC"));
 
+    /** NVİ'nin https://sbdepo.tckk.gov.tr/ adresinde yayımladığı seyahat belgesi köklerinin SHA-256 izleri. */
+    public static final java.util.Set<String> TR_ROOTS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "DE8F888DC72510723A70F87D6724D6419B822EAA0D141577F3A36F7838A1034B",  // Sürüm 1
+            "987EEF6CDA36A651424D5267BD32F7D2365DC29CB861E548814ED83DC685C508",  // Sürüm 2
+            "2408B0A9546051F1C4C80126F203DA0173603E35A4BB0D1B4A4BA9316C8F8CD5")); // Mavi Kart
+
+    public enum Kind { KOK, CRL, MASTER_LIST }
+
+    /**
+     * Telefondan seçilen dosya. Kök sertifika ve Master List yalnızca sabitlenmiş parmak
+     * izleriyle kabul edilir; CRL'ler kullanılırken kök imzasıyla doğrulanır.
+     */
+    public Kind importUserFile(byte[] data, java.util.Set<String> rootPins, java.util.Set<String> listPins,
+                               java.util.Date now) throws Exception {
+        if (data.length == 0) throw new IllegalArgumentException("Dosya boş");
+        if (data[0] != 0x30 && data[0] != '-') {
+            load("x.ldif", data);
+            return Kind.CRL;
+        }
+        CertificateFactory cf = CertificateFactory.getInstance("X.509", Crypto.PROVIDER);
+        X509Certificate root = null;
+        try {
+            root = (X509Certificate) cf.generateCertificate(new ByteArrayInputStream(data));
+        } catch (Exception notACertificate) {
+            // CRL veya Master List olabilir
+        }
+        if (root != null) {
+            String print = sha256(root);
+            if (!rootPins.contains(print))
+                throw new SecurityException("Bu sertifika tanınan resmi köklerden değil. SHA-256: " + print);
+            anchors.add(root);
+            return Kind.KOK;
+        }
+        try {
+            X509CRL crl = (X509CRL) cf.generateCRL(new ByteArrayInputStream(data));
+            if (crl != null) {
+                crls.add(crl);
+                return Kind.CRL;
+            }
+        } catch (Exception notACrl) {
+            // Master List olabilir
+        }
+        loadPinnedMasterList(data, listPins, now);
+        return Kind.MASTER_LIST;
+    }
+
     /**
      * Kullanıcının telefondan seçtiği liste için: yalnızca imzacısı, parmak izi uygulamaya
      * gömülü köklerden birine bağlanan Master List kabul edilir. Reddedilirse hiçbir şey eklenmez.

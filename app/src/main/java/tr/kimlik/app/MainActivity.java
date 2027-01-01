@@ -80,7 +80,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         root.addView(start);
 
         Button load = new Button(this);
-        load.setText("Sertifika listesi yükle (.ml / .ldif)");
+        load.setText("Sertifika / liste yükle");
         load.setOnClickListener(v -> pick());
         root.addView(load);
         trustInfo = text("", 13, GREY, false);
@@ -123,18 +123,18 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
             int color = GREEN;
             try (InputStream in = getContentResolver().openInputStream(uri)) {
                 byte[] bytes = readAll(in, MAX_LIST);
-                // Master List ikili CMS (0x30 ile başlar); LDIF düz metindir.
-                boolean ml = bytes.length > 0 && bytes[0] == 0x30;
                 TrustStore check = new TrustStore();
-                if (ml) check.loadPinnedMasterList(bytes, TrustStore.UN_CSCA, new Date());
-                else check.load("crl.ldif", bytes);
+                TrustStore.Kind kind = check.importUserFile(bytes, TrustStore.TR_ROOTS, TrustStore.UN_CSCA, new Date());
+                String name = kind == TrustStore.Kind.MASTER_LIST ? "list.ml"
+                        : (kind == TrustStore.Kind.KOK ? "kok-" : "crl-") + java.util.Arrays.hashCode(bytes);
                 java.io.File dir = new java.io.File(getFilesDir(), "trust");
                 dir.mkdirs();
-                try (java.io.FileOutputStream out = new java.io.FileOutputStream(
-                        new java.io.File(dir, ml ? "list.ml" : "crl.ldif"))) {
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(dir, name))) {
                     out.write(bytes);
                 }
-                message = ml ? "ICAO listesi doğrulandı ve kaydedildi." : "İptal listeleri kaydedildi.";
+                message = kind == TrustStore.Kind.MASTER_LIST ? "ICAO listesi doğrulandı ve kaydedildi."
+                        : kind == TrustStore.Kind.KOK ? "Resmi T.C. kök sertifikası doğrulandı ve kaydedildi."
+                        : "İptal listesi kaydedildi.";
             } catch (Throwable e) {
                 message = "Yüklenmedi: " + e.getMessage();
                 color = RED;
@@ -177,13 +177,12 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                     trust.load(file, readAll(in, MAX_LIST));
                 }
             }
-            java.io.File dir = new java.io.File(getFilesDir(), "trust");
-            java.io.File list = new java.io.File(dir, "list.ml"), crl = new java.io.File(dir, "crl.ldif");
-            if (list.exists()) try (InputStream in = new java.io.FileInputStream(list)) {
-                trust.loadPinnedMasterList(readAll(in, MAX_LIST), TrustStore.UN_CSCA, new Date());
-            }
-            if (crl.exists()) try (InputStream in = new java.io.FileInputStream(crl)) {
-                trust.load("crl.ldif", readAll(in, MAX_LIST));
+            java.io.File[] saved = new java.io.File(getFilesDir(), "trust").listFiles();
+            if (saved != null) for (java.io.File file : saved) {
+                try (InputStream in = new java.io.FileInputStream(file)) {
+                    // Kayıtlı dosyalar her açılışta yeniden denetlenir.
+                    trust.importUserFile(readAll(in, MAX_LIST), TrustStore.TR_ROOTS, TrustStore.UN_CSCA, new Date());
+                }
             }
             if (trust.anchors.isEmpty()) trustProblem = "UYARI: Hiç ülke sertifikası yok. Önce ICAO listesini "
                     + "yükleyin; aksi halde hiçbir belge DOĞRULANDI sonucu alamaz.";

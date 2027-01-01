@@ -189,6 +189,18 @@ public class VerifierTest {
         assertFalse(d, d.contains("ORNEK") || d.contains("A00X00000") || d.contains("900101"));
     }
 
+    @Test public void userFilesAreAcceptedOnlyWhenPinned() throws Exception {
+        TrustStore s = new TrustStore();
+        Set<String> pin = Collections.singleton(TrustStore.sha256(csca));
+        assertThrows(SecurityException.class,
+                () -> s.importUserFile(csca.getEncoded(), TrustStore.TR_ROOTS, TrustStore.UN_CSCA, NOW));
+        assertTrue(s.anchors.isEmpty());
+        assertEquals(TrustStore.Kind.KOK, s.importUserFile(csca.getEncoded(), pin, TrustStore.UN_CSCA, NOW));
+        assertEquals(TrustStore.Kind.CRL, s.importUserFile(crl(null), pin, TrustStore.UN_CSCA, NOW));
+        expect(Verdict.GERCEK, null, genuine(aaRsa), s);
+        for (String print : TrustStore.TR_ROOTS) assertTrue(print.matches("[0-9A-F]{64}"));
+    }
+
     @Test public void emptyTrustStore() throws Exception {
         expect(Verdict.DOGRULANAMADI, "zincir", genuine(aaRsa), new TrustStore());
     }

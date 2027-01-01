@@ -12,6 +12,10 @@ Depoda sertifika listesi YOKTUR (ICAO koşulları yeniden yayımlamayı kısıtl
    alınmıştır; ICAO'nun yayımladığıyla ayrıca karşılaştırın.
 2. https://download.pkd.icao.int/ : "CRL, DSC" (`.ldif`). Yalnızca iptal listeleri alınır.
 
+3. **T.C. kimlik kartı için:** https://sbdepo.tckk.gov.tr/ adresindeki "T.C. Seyahat Belgesi Kök ... Sürüm 2"
+   sertifikasını (`CSCA_TR_v2.crt`) indirip aynı düğmeyle yükleyin. Bu kök ICAO listesinde yoktur.
+   İptal listesi (`.crl`) http://depo.tckk.gov.tr/ sayfasındadır.
+
 Zip inerse önce açın. İptal listesi olmadan sonuç en fazla KISMEN olur.
 
 ## 2. Derleyin
